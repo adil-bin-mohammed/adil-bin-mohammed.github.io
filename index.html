@@ -253,8 +253,102 @@ body{background:var(--wall) fixed}
 <script>
 (function(){
   var data=[];
-  for(var i=1;i<=7;i++)data.push({o:"Codedady",c:"",t:"Project "+i+" of 7",p:"Jan 2021 – Jul 2022",d:"Delivered as part of a team with a 95% success rate across deployments and client satisfaction."});
-  for(var j=1;j<=4;j++)data.push({o:"JIC IT Solutions",c:"b",t:"Project "+j+" of 4",p:"Aug 2022 – Aug 2023",d:"Delivered alongside cross-functional teams, with a 91% client satisfaction rate."});
+  var codedady = [
+  {
+    o: "Codedadyy",
+    c: "",
+    t: "Project 1 of 7",
+    p: "Jan 2021 – Jul 2022",
+    d: "Delivered as part of a team with a 95% success rate across deployments and client satisfaction."
+  },
+  {
+    o: "Codedady",
+    c: "",
+    t: "Project 2 of 7",
+    p: "Jan 2021 – Jul 2022",
+    d: "Delivered as part of a team with a 95% success rate across deployments and client satisfaction."
+  },
+  {
+    o: "Codedady",
+    c: "",
+    t: "Project 3 of 7",
+    p: "Jan 2021 – Jul 2022",
+    d: "Delivered as part of a team with a 95% success rate across deployments and client satisfaction."
+  },
+  {
+    o: "Codedady",
+    c: "",
+    t: "Project 4 of 7",
+    p: "Jan 2021 – Jul 2022",
+    d: "Delivered as part of a team with a 95% success rate across deployments and client satisfaction."
+  },
+  {
+    o: "Codedady",
+    c: "",
+    t: "Project 5 of 7",
+    p: "Jan 2021 – Jul 2022",
+    d: "Delivered as part of a team with a 95% success rate across deployments and client satisfaction."
+  },
+  {
+    o: "Codedady",
+    c: "",
+    t: "Project 6 of 7",
+    p: "Jan 2021 – Jul 2022",
+    d: "Delivered as part of a team with a 95% success rate across deployments and client satisfaction."
+  },
+  {
+    o: "Codedady",
+    c: "",
+    t: "Project 7 of 7",
+    p: "Jan 2021 – Jul 2022",
+    d: "Delivered as part of a team with a 95% success rate across deployments and client satisfaction."
+  }
+];
+
+var jic = [
+    {
+        o: "JIC IT Solutions",
+        c: "b",
+        t: "Project 1 of 4",
+        p: "Aug 2022 – Aug 2023",
+        d: "Delivered alongside cross-functional teams, with a 91% client satisfaction rate."
+    },
+    {
+        o: "JIC IT Solutions",
+        c: "b",
+        t: "Project 2 of 4",
+        p: "Aug 2022 – Aug 2023",
+        d: "Delivered alongside cross-functional teams, with a 91% client satisfaction rate."
+    },
+    {
+        o: "JIC IT Solutions",
+        c: "b",
+        t: "Project 3 of 4",
+        p: "Aug 2022 – Aug 2023",
+        d: "Delivered alongside cross-functional teams, with a 91% client satisfaction rate."
+    },
+    {
+        o: "JIC IT Solutions",
+        c: "b",
+        t: "Project 4 of 4",
+        p: "Aug 2022 – Aug 2023",
+        d: "Delivered alongside cross-functional teams, with a 91% client satisfaction rate."
+    }
+];
+
+  var data = [
+    ...codedady.map((project, index) => ({
+        ...project,
+        t: `Project ${index + 1} of ${codedady.length}`
+    })),
+
+    ...jic.map((project, index) => ({
+        ...project,
+        t: `Project ${index + 1} of ${jic.length}`
+    }))
+];
+  // for(var i=1;i<=7;i++)data.push({o:"Codedady",c:"",t:"Project "+i+" of 7",p:"Jan 2021 – Jul 2022",d:"Delivered as part of a team with a 95% success rate across deployments and client satisfaction."});
+  // for(var j=1;j<=4;j++)data.push({o:"JIC IT Solutions",c:"b",t:"Project "+j+" of 4",p:"Aug 2022 – Aug 2023",d:"Delivered alongside cross-functional teams, with a 91% client satisfaction rate."});
   var g=document.getElementById("grid"),r=document.getElementById("readout");
   data.forEach(function(x,i){
     var b=document.createElement("button");
