@@ -130,11 +130,48 @@ body{background:var(--wall) fixed}
 .dock a:hover + a + a,.dock a:has(+ a + a:hover){transform:translateY(-1px) scale(1.04)}
 @media (prefers-reduced-motion:reduce){.dock a{transition:none}}
 .dock{background:color-mix(in srgb,#1b1c26 36%,transparent);border:1px solid rgba(255,255,255,.35);-webkit-backdrop-filter:blur(26px) saturate(1.9);backdrop-filter:blur(26px) saturate(1.9);box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 16px 34px -10px rgba(0,0,0,.5)}
-.dock a{background:radial-gradient(130% 75% at 50% -12%,rgba(255,255,255,.6),rgba(255,255,255,0) 58%),linear-gradient(180deg,var(--g1,color-mix(in srgb,var(--c) 62%,#fff)),var(--g2,color-mix(in srgb,var(--c) 85%,#000)));box-shadow:inset 0 0 0 1px rgba(255,255,255,.3),inset 0 -2px 3px rgba(0,0,0,.14),0 6px 12px -3px rgba(0,0,0,.4)}
+.dock a{border-radius:24%;background:linear-gradient(180deg,var(--g1,color-mix(in srgb,var(--c) 62%,#fff)),var(--g2,color-mix(in srgb,var(--c) 85%,#000)));box-shadow:inset 0 0 0 .5px rgba(255,255,255,.28),inset 0 -1px 0 rgba(0,0,0,.1),0 6px 14px -4px rgba(0,0,0,.38)}
 .dock a::after{width:5px;height:5px;margin-left:-2.5px;bottom:-11px;background:#fff;opacity:0;box-shadow:0 0 0 .5px rgba(0,0,0,.25),0 0 6px rgba(0,0,0,.35);transition:opacity .3s}
 .dock a.on::after{opacity:1}
 @media (max-width:640px){.job{grid-template-columns:1fr}nav .links{gap:14px}.cell{width:38px;height:38px}}
 @media (prefers-reduced-motion:reduce){.cell{animation:none;opacity:1;transform:none}html{scroll-behavior:auto}}
+/* macOS-style dock launch bounce */
+@keyframes dockBounce{
+0%{transform:translateY(0) scale(1,1)}
+8%{transform:translateY(0) scale(1.1,.88)}
+22%{transform:translateY(-34px) scale(.94,1.08)}
+38%{transform:translateY(0) scale(1.08,.9)}
+48%{transform:translateY(-18px) scale(.97,1.04)}
+60%{transform:translateY(0) scale(1.05,.94)}
+68%{transform:translateY(-7px) scale(1,1.02)}
+78%{transform:translateY(0) scale(1.02,.97)}
+100%{transform:translateY(0) scale(1,1)}}
+.dock a.bounce{animation:dockBounce 1s cubic-bezier(.3,.6,.4,1) 1;transition:none}
+@media (prefers-reduced-motion:reduce){.dock a.bounce{animation:none}}
+/* dock container bounce */
+@keyframes dockIn{
+0%{transform:translateX(-50%) translateY(90px) scale(.9,1.1);opacity:0}
+55%{transform:translateX(-50%) translateY(-12px) scale(1.02,.97);opacity:1}
+75%{transform:translateX(-50%) translateY(4px) scale(.995,1.005)}
+100%{transform:translateX(-50%) translateY(0) scale(1,1);opacity:1}}
+@keyframes dockWobble{
+0%{transform:translateX(-50%) scale(1,1)}
+15%{transform:translateX(-50%) scale(1.035,.95)}
+35%{transform:translateX(-50%) scale(.985,1.03)}
+55%{transform:translateX(-50%) scale(1.012,.99)}
+100%{transform:translateX(-50%) scale(1,1)}}
+.dock{animation:dockIn .9s cubic-bezier(.3,.7,.4,1) .4s both}
+.dock.ready{animation:none}
+.dock.ready.wobble{animation:dockWobble .6s ease-out 1}
+.dock a{transition:transform .45s cubic-bezier(.34,1.8,.5,1)}
+.dock a.bounce{transition:none}
+@media (prefers-reduced-motion:reduce){.dock,.dock.wobble{animation:none}.dock a{transition:none}}
+/* mac-style dock magnification (driven by JS) */
+.dock a:hover,.dock a:focus-visible,.dock a:hover + a,.dock a:has(+ a:hover),.dock a:hover + a + a,.dock a:has(+ a + a:hover){transform:none}
+.dock a{transform-origin:50% 100%;transition:scale .4s cubic-bezier(.34,1.5,.5,1),translate .4s cubic-bezier(.34,1.5,.5,1)}
+.dock:not(.mag){transition:padding .4s cubic-bezier(.34,1.3,.5,1)}
+.dock.mag a{transition:none}
+@media (prefers-reduced-motion:reduce){.dock a,.dock:not(.mag){transition:none}}
 </style>
 </head>
 <body>
@@ -381,6 +418,37 @@ var jic = [
       (function f(t){var k=Math.min(1,(t-t0)/900);el.textContent=Math.round(n*(1-Math.pow(1-k,3)))+s;if(k<1)requestAnimationFrame(f)})(t0);
     }).observe(el);
   });
+  dk.forEach(function(a){
+    function go(){if(reduce)return;a.classList.remove("bounce");void a.offsetWidth;a.classList.add("bounce");var d=a.parentNode;d.classList.add("ready");d.classList.remove("wobble");void d.offsetWidth;d.classList.add("wobble")}
+    a.addEventListener("click",go);
+    a.addEventListener("animationend",function(e){if(e.target===a)a.classList.remove("bounce")});
+    a.parentNode.addEventListener("animationend",function(e){if(e.target!==this)return;if(e.animationName==="dockIn")this.classList.add("ready");if(e.animationName==="dockWobble")this.classList.remove("wobble")});
+  });
+  (function(){
+    var dock=document.querySelector(".dock");
+    if(!dock||reduce||!window.matchMedia("(hover:hover) and (pointer:fine)").matches)return;
+    var ic=[].slice.call(dock.querySelectorAll("a")),MAX=1.75,R=125,BASE=18;
+    function apply(x){
+      var w=ic[0].offsetWidth,sc=ic.map(function(a){
+        if(x==null)return 1;
+        var d=Math.abs(x-(a.offsetLeft+a.offsetWidth/2));
+        return d>=R?1:1+(MAX-1)*Math.pow(Math.cos(Math.PI*d/(2*R)),2)});
+      var ex=sc.map(function(v){return (v-1)*w}),E=ex.reduce(function(p,c){return p+c},0),acc=0;
+      ic.forEach(function(a,i){
+        a.style.scale=sc[i]===1&&x==null?"":sc[i];
+        a.style.translate=x==null?"":(acc+ex[i]/2-E/2)+"px 0";
+        acc+=ex[i];
+      });
+      dock.style.paddingLeft=dock.style.paddingRight=x==null?"":(BASE+E/2)+"px";
+    }
+    dock.addEventListener("mouseenter",function(){dock.classList.add("mag")});
+    dock.addEventListener("mousemove",function(e){dock.classList.add("mag");apply(e.clientX-dock.getBoundingClientRect().left)});
+    dock.addEventListener("mouseleave",function(){dock.classList.remove("mag");apply(null)});
+    ic.forEach(function(a){
+      a.addEventListener("focus",function(){if(dock.matches(":hover"))return;dock.classList.add("mag");apply(a.offsetLeft+a.offsetWidth/2)});
+      a.addEventListener("blur",function(){if(dock.matches(":hover"))return;dock.classList.remove("mag");apply(null)});
+    });
+  })();
 })();
 </script>
 </body>
