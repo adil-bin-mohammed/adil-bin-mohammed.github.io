@@ -37,13 +37,12 @@ nav a:hover{color:var(--ink)}
 .record .sub{color:var(--mute);margin:6px 0 22px;font-size:15px}
 .grid{display:flex;flex-wrap:wrap;gap:8px}
 .cell{width:44px;height:44px;border-radius:8px;background:var(--codedady);border:0;cursor:pointer;opacity:0;transform:scale(.6);animation:pop .4s ease forwards;animation-delay:calc(var(--i)*70ms + .3s);transition:transform .15s}
-.cell.b{background:var(--jic)}
 .cell:hover,.cell:focus-visible{transform:scale(1.12)}
 .cell[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:2px}
 @keyframes pop{to{opacity:1;transform:scale(1)}}
 .readout{min-height:3.2em;margin-top:18px;padding-top:16px;border-top:1px solid var(--line);font-size:15px;color:var(--mute)}
 .readout strong{color:var(--ink)}
-.legend{display:flex;gap:18px;margin-top:14px;font-size:14px;color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-size:14px;color:var(--mute)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:0;margin:56px 0 0;border-top:1px solid var(--line)}
@@ -214,7 +213,7 @@ body{background:var(--wall) fixed}
     <h2 id="rec">Projects delivered</h2>
     <p class="sub">Each square is a complex software project I helped ship. Select one to see the details.</p>
     <div class="grid" id="grid"></div>
-    <div class="legend"><span><i style="background:var(--codedady)"></i>Codedady</span><span><i style="background:var(--jic)"></i>JIC IT Solutions</span></div>
+    <div class="legend" id="legend"></div>
     <div class="readout" id="readout" aria-live="polite">Select a square. Across 11 projects, both roles reported high client satisfaction.</div>
   </div>
 
@@ -320,22 +319,22 @@ body{background:var(--wall) fixed}
     d: "Being the part of the team to ensure the best help that i can provide to build the companion app for the foodoor delivery drivers."
   },
   {
-    o: "Codedady",
-    c: "",
+    o: "Project",
+    c: "Codedady",
     t: "Project 5 of 7",
     p: "Jan 2021 – Jul 2022",
     d: "Delivered as part of a team with a 95% success rate across deployments and client satisfaction."
   },
   {
-    o: "Codedady",
-    c: "",
+    o: "Project",
+    c: "Codedady",
     t: "Project 6 of 7",
     p: "Jan 2021 – Jul 2022",
     d: "Delivered as part of a team with a 95% success rate across deployments and client satisfaction."
   },
   {
-    o: "Codedady",
-    c: "",
+    o: "Project",
+    c: "Codedady",
     t: "Project 7 of 7",
     p: "Jan 2021 – Jul 2022",
     d: "Delivered as part of a team with a 95% success rate across deployments and client satisfaction."
@@ -344,29 +343,29 @@ body{background:var(--wall) fixed}
 
 var jic = [
     {
-        o: "JIC IT Solutions",
-        c: "b",
+        o: "Project",
+        c: "JIC IT Solutions",
         t: "Project 1 of 4",
         p: "Aug 2022 – Aug 2023",
         d: "Delivered alongside cross-functional teams, with a 91% client satisfaction rate."
     },
     {
-        o: "JIC IT Solutions",
-        c: "b",
+        o: "Project",
+        c: "JIC IT Solutions",
         t: "Project 2 of 4",
         p: "Aug 2022 – Aug 2023",
         d: "Delivered alongside cross-functional teams, with a 91% client satisfaction rate."
     },
     {
-        o: "JIC IT Solutions",
-        c: "b",
+        o: "Project",
+        c: "JIC IT Solutions",
         t: "Project 3 of 4",
         p: "Aug 2022 – Aug 2023",
         d: "Delivered alongside cross-functional teams, with a 91% client satisfaction rate."
     },
     {
-        o: "JIC IT Solutions",
-        c: "b",
+        o: "Project",
+        c: "JIC IT Solutions",
         t: "Project 4 of 4",
         p: "Aug 2022 – Aug 2023",
         d: "Delivered alongside cross-functional teams, with a 91% client satisfaction rate."
@@ -386,18 +385,29 @@ var jic = [
 ];
   // for(var i=1;i<=7;i++)data.push({o:"Codedady",c:"",t:"Project "+i+" of 7",p:"Jan 2021 – Jul 2022",d:"Delivered as part of a team with a 95% success rate across deployments and client satisfaction."});
   // for(var j=1;j<=4;j++)data.push({o:"JIC IT Solutions",c:"b",t:"Project "+j+" of 4",p:"Aug 2022 – Aug 2023",d:"Delivered alongside cross-functional teams, with a 91% client satisfaction rate."});
+  var colors={
+    "Codedady":"var(--codedady)",
+    "JIC IT Solutions":"var(--jic)"
+    // "Acme Ltd":"var(--acme)"
+  };
   var g=document.getElementById("grid"),r=document.getElementById("readout");
   data.forEach(function(x,i){
     var b=document.createElement("button");
-    b.className="cell "+x.c;b.style.setProperty("--i",i);
+    b.className="cell";b.style.background=colors[x.c]||"var(--accent)";b.style.setProperty("--i",i);
     b.setAttribute("aria-pressed","false");
     b.setAttribute("aria-label",x.o+", "+x.t);
     b.onclick=function(){
       g.querySelectorAll(".cell").forEach(function(c){c.setAttribute("aria-pressed","false")});
       b.setAttribute("aria-pressed","true");
-      r.innerHTML="<strong>"+x.c+"</strong> - "+"<strong>"+x.o+"</strong> · "+x.t+" · "+x.p+"<br>"+x.d;
+      r.innerHTML="<strong>"+x.o+"</strong> - "+"<small><b>"+x.c+"</b></small> · "+x.t+" · "+x.p+"<br>"+x.d;
     };
     g.appendChild(b);
+  });
+  var lg=document.getElementById("legend");
+  Object.keys(colors).forEach(function(n){
+    var s=document.createElement("span");
+    s.innerHTML='<i style="background:'+colors[n]+'"></i>'+n;
+    lg.appendChild(s);
   });
   var sc=document.getElementById("scroll"),dk=document.querySelectorAll(".dock a"),secs=["work","skills","education","contact"];
   function setOn(id){dk.forEach(function(a){var on=a.dataset.sec===id||a.getAttribute("href")==="#"+id;a.classList.toggle("on",on);if(on)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current")})}
